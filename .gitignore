@@ -13,7 +13,7 @@ data/raw/*.csv
 data/processed/*.csv
 
 # Plots
-plots/*.png
+# plots/*.png
 
 # Model files
 *.h5
