@@ -10,106 +10,289 @@
 <style>
 :root{--navy:#14213d;--orange:#f97316;--amber:#fbbf24;--blue:#0284c7;--green:#059669;--violet:#7c3aed;--red:#e11d48;--soft:#475569}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',sans-serif}
-body{background:#f3f6fa;color:#1e293b}
-header{text-align:center;padding:48px 20px 90px;color:#fff;background:linear-gradient(135deg,#0b1f3a,#12507e);border-bottom:5px solid var(--amber)}
-header h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:800}
-header p{margin:10px auto 20px;max-width:640px;font-size:1.1rem}
-.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.meta span{background:#ffffff26;border:1px solid #ffffff59;padding:8px 18px;border-radius:30px;font-weight:600}
-.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:-28px 0 28px}
-.tab-btn{padding:14px 28px;border:0;border-radius:14px;background:#fff;color:var(--soft);font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 8px 20px #14213d26;transition: 0.3s;}
-.tab-btn:hover{transform: translateY(-2px);}
-.tab-btn.active{background:var(--navy);color:var(--amber);box-shadow:0 10px 20px rgba(20, 33, 61, 0.4);}
+body{background:#f3f6fa;color:#1e293b;overflow-x:hidden}
+
+/* Scroll progress bar */
+#scrollBar{
+  position:fixed;top:0;left:0;height:4px;width:100%;
+  transform-origin:left;transform:scaleX(0);
+  background:linear-gradient(90deg,#fbbf24,#f97316,#059669);
+  z-index:120;box-shadow:0 0 10px rgba(249,115,22,0.5);
+}
+
+/* ===== HEADER WITH INTEGRATED SOLAR SKY ANIMATION ===== */
+header{
+  position:relative;overflow:hidden;text-align:center;
+  padding:52px 20px 96px;color:#fff;
+  background:linear-gradient(135deg,#0b1f3a,#12507e);
+  border-bottom:5px solid var(--amber);
+  transition:background 0.7s ease;
+}
+header.storm-bg{background:linear-gradient(135deg,#071426,#1e293b 60%,#334155)}
+header .header-content{position:relative;z-index:10}
+header h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:800;text-shadow:0 4px 18px rgba(0,0,0,0.35);animation:riseIn .8s cubic-bezier(.22,1,.36,1) both}
+header p{margin:10px auto 20px;max-width:640px;font-size:1.1rem;text-shadow:0 2px 10px rgba(0,0,0,0.35);animation:riseIn .8s cubic-bezier(.22,1,.36,1) .14s both}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;position:relative;z-index:10;animation:riseIn .8s cubic-bezier(.22,1,.36,1) .28s both}
+.meta span{background:#ffffff26;border:1px solid #ffffff59;padding:8px 18px;border-radius:30px;font-weight:600;backdrop-filter:blur(4px);transition:transform .25s ease,background .25s ease}
+.meta span:hover{transform:translateY(-2px);background:#ffffff38}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* Header HUD controls */
+.header-hud{
+  position:absolute;top:14px;right:20px;z-index:14;
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+}
+.sky-status{
+  background:rgba(11,31,58,0.72);backdrop-filter:blur(6px);color:#fff;
+  padding:6px 14px;border-radius:999px;font-size:0.78rem;font-weight:600;
+  border:1px solid rgba(251,191,36,0.55);display:flex;align-items:center;gap:6px;
+}
+.sky-status span{color:#fbbf24;font-weight:800;transition:color .3s ease}
+.shock-trigger{
+  background:rgba(249,115,22,0.92);color:#fff;border:1px solid rgba(255,255,255,0.4);
+  padding:6px 12px;border-radius:999px;font-size:0.76rem;font-weight:700;cursor:pointer;
+  transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.shock-trigger:hover{transform:translateY(-1px) scale(1.03);background:#ea580c;box-shadow:0 6px 16px rgba(249,115,22,0.45)}
+.shock-trigger:active{transform:scale(0.97)}
+
+.header-sky{position:absolute;inset:0;pointer-events:none;z-index:2}
+
+/* Sun & pulse */
+.hdr-sun-core{
+  position:absolute;top:30px;right:11%;width:72px;height:72px;border-radius:50%;
+  background:radial-gradient(circle,#fff7d6 0%,#fbbf24 45%,#f97316 100%);
+  box-shadow:0 0 32px 10px rgba(251,191,36,0.55),0 0 85px 32px rgba(249,115,22,0.3);
+  z-index:3;transition:filter 0.6s ease,box-shadow 0.6s ease;
+  animation:sunPulse 4.2s ease-in-out infinite;
+}
+.hdr-sun-core.shock{filter:brightness(0.45) saturate(0.5);box-shadow:0 0 12px 3px rgba(148,163,184,0.35);animation:none}
+@keyframes sunPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.06)}
+}
+
+.hdr-sun-rays{
+  position:absolute;top:-18px;right:calc(11% - 24px);width:120px;height:120px;z-index:2;
+  animation:spinRays 20s linear infinite;transition:opacity 0.6s ease;
+}
+.hdr-sun-rays.shock{opacity:0.12}
+.hdr-sun-rays::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(251,191,36,0.48) 0deg 8deg,transparent 8deg 22deg);
+  mask-image:radial-gradient(circle,transparent 38%,#000 42%,transparent 72%);
+  -webkit-mask-image:radial-gradient(circle,transparent 38%,#000 42%,transparent 72%);
+}
+@keyframes spinRays{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Drifting clouds */
+.hdr-cloud{position:absolute;background:rgba(255,255,255,0.78);border-radius:50px;z-index:4;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.18))}
+.hdr-cloud::before,.hdr-cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.hdr-cloud-1{width:86px;height:24px;top:42px;left:-120px;animation:driftHdrCloud 20s linear infinite}
+.hdr-cloud-1::before{width:38px;height:38px;top:-16px;left:14px}
+.hdr-cloud-1::after{width:30px;height:30px;top:-11px;left:42px}
+.hdr-cloud-2{width:108px;height:28px;top:78px;left:-180px;background:rgba(255,255,255,0.68);animation:driftHdrCloud 28s linear infinite 5s}
+.hdr-cloud-2::before{width:46px;height:46px;top:-20px;left:16px}
+.hdr-cloud-2::after{width:34px;height:34px;top:-13px;left:54px}
+.hdr-cloud-3{width:74px;height:20px;top:112px;left:-100px;background:rgba(255,255,255,0.55);animation:driftHdrCloud 24s linear infinite 11s}
+.hdr-cloud-3::before{width:32px;height:32px;top:-14px;left:12px}
+.hdr-cloud-3::after{width:26px;height:26px;top:-9px;left:36px}
+@keyframes driftHdrCloud{
+  0%{transform:translateX(0);opacity:0}
+  8%{opacity:1}90%{opacity:1}
+  100%{transform:translateX(1550px);opacity:0}
+}
+
+/* Dark monsoon shock cloud */
+.hdr-shock-cloud{
+  position:absolute;top:16px;right:9%;width:145px;height:38px;border-radius:50px;
+  background:#1e293b;opacity:0;z-index:6;transition:opacity 0.45s ease;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,0.4));
+}
+.hdr-shock-cloud::before{content:"";position:absolute;width:62px;height:62px;border-radius:50%;background:inherit;top:-28px;left:20px}
+.hdr-shock-cloud::after{content:"";position:absolute;width:48px;height:48px;border-radius:50%;background:inherit;top:-20px;left:68px}
+.hdr-shock-cloud.active{opacity:0.96;animation:shockSweep 4.3s ease-in-out forwards}
+@keyframes shockSweep{
+  0%{transform:translateX(220px) scale(0.92)}
+  25%{transform:translateX(0px) scale(1.06)}
+  72%{transform:translateX(-6px) scale(1.02)}
+  100%{transform:translateX(-180px) scale(0.92)}
+}
+
+/* Lightning SVG flash during storm */
+.hdr-lightning{
+  position:absolute;top:48px;right:calc(9% + 44px);width:44px;height:86px;
+  opacity:0;z-index:7;filter:drop-shadow(0 0 12px #bae6fd);
+}
+header.storm-bg .hdr-lightning{animation:boltFlash 4.3s ease-in-out forwards}
+@keyframes boltFlash{
+  0%,26%,34%,59%,67%,100%{opacity:0;transform:translateY(-4px) scale(0.95)}
+  29%,62%{opacity:1;transform:translateY(0) scale(1.05)}
+  31%,64%{opacity:0.35}
+}
+
+/* Rain drops */
+.hdr-rain{position:absolute;inset:0;z-index:5;opacity:0;transition:opacity 0.35s ease;overflow:hidden}
+.hdr-rain.active{opacity:1}
+.hdr-rain-drop{
+  position:absolute;width:2px;height:13px;background:rgba(125,211,252,0.78);
+  border-radius:2px;animation:hdrRainFall 0.65s linear infinite;
+}
+@keyframes hdrRainFall{
+  0%{transform:translateY(-10px) skewX(-10deg);opacity:0}
+  30%{opacity:1}
+  100%{transform:translateY(180px) skewX(-10deg);opacity:0}
+}
+
+/* Tabs */
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:-28px 0 28px;position:relative;z-index:15}
+.tab-btn{
+  padding:14px 28px;border:0;border-radius:14px;background:#fff;color:var(--soft);
+  font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 8px 20px #14213d26;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .25s ease,color .25s ease,box-shadow .25s ease;
+}
+.tab-btn:hover{transform:translateY(-3px)}
+.tab-btn.active{background:var(--navy);color:var(--amber);box-shadow:0 12px 24px rgba(20,33,61,0.38);transform:translateY(-2px)}
+
 main{max-width:1300px;margin:auto;padding:0 20px 40px}
-.tab-content{display:none;animation: fadeIn 0.4s ease;}.tab-content.active{display:block}
-@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.tab-content{display:none}
+.tab-content.active{display:block;animation:tabEnter .45s cubic-bezier(.22,1,.36,1)}
+@keyframes tabEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
 h2{color:var(--navy);margin:30px 0 14px;font-size:1.6rem}
 p{line-height:1.6}
 .grid{display:grid;gap:18px;margin-bottom:20px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 28px #14213d12;margin-bottom:20px;min-width:0}
+.card{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 28px #14213d12;margin-bottom:20px;min-width:0;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease}
 .grid .card{margin:0;border-top:5px solid var(--c,var(--blue))}
+.grid .card:hover,.stat:hover{transform:translateY(-6px);box-shadow:0 18px 36px #14213d26}
 .card h3{color:var(--navy);margin-bottom:8px}
 .card h3 i{color:var(--c,var(--orange));margin-right:8px}
 .card p,.card ul{color:var(--soft);line-height:1.7}.card ul{padding-left:20px}
-.stat{color:#fff;border-radius:20px;padding:22px;background:var(--c);text-align:center}
+.stat{color:#fff;border-radius:20px;padding:22px;background:var(--c);text-align:center;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,0.22) 50%,transparent 65%);transform:translateX(-100%);transition:transform .75s ease}
+.stat:hover::after{transform:translateX(100%)}
 .stat b{display:block;font-size:2.3rem}
 .note{border-left:6px solid var(--orange);background:#fff7e6}
 
-/* SPLIT LAYOUT: FLOWCHART (LEFT) + TWO ADJACENT BOXES (RIGHT) */
+/* Scroll reveal */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1)}
+.reveal.shown{opacity:1;transform:translateY(0)}
+
+/* SPLIT LAYOUT */
 .split-layout{display:grid;grid-template-columns:1.05fr 1.2fr;gap:22px;margin:28px 0 24px;align-items:stretch}
 @media(max-width:950px){.split-layout{grid-template-columns:1fr}}
 
-/* TRUE VISUAL FLOWCHART STYLING */
 .workflow-card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 10px 28px #14213d12;border-top:5px solid var(--navy);display:flex;flex-direction:column}
 .workflow-card h2{margin:0 0 16px;font-size:1.45rem;display:flex;align-items:center;gap:10px}
-.flowchart-canvas{flex:1;background:radial-gradient(#cbd5e1 1.2px, transparent 1.2px);background-size:18px 18px;background-color:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-
+.flowchart-canvas{flex:1;background:radial-gradient(#cbd5e1 1.2px,transparent 1.2px);background-size:18px 18px;background-color:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 .fc-terminal{background:var(--navy);color:#fff;font-size:0.78rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 18px;border-radius:999px;box-shadow:0 4px 10px rgba(20,33,61,0.2)}
-.fc-terminal.end{background:var(--green)}
+.fc-terminal.end{background:var(--green);animation:pulseBadge 2.6s ease-in-out infinite}
+@keyframes pulseBadge{0%,100%{box-shadow:0 0 0 0 rgba(5,150,105,0.45)}50%{box-shadow:0 0 0 10px rgba(5,150,105,0)}}
 
-.fc-node{width:100%;max-width:420px;background:#fff;border:2px solid var(--c);border-radius:14px;padding:12px 16px;box-shadow:0 6px 16px rgba(15,23,42,0.06);display:flex;align-items:center;gap:14px;position:relative;transition:transform 0.2s}
-.fc-node:hover{transform:translateY(-2px)}
-.fc-icon{width:42px;height:42px;border-radius:12px;background:var(--bg);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;border:1.5px solid var(--c)}
+.fc-node{width:100%;max-width:420px;background:#fff;border:2px solid var(--c);border-radius:14px;padding:12px 16px;box-shadow:0 6px 16px rgba(15,23,42,0.06);display:flex;align-items:center;gap:14px;transition:transform .24s cubic-bezier(.34,1.56,.64,1),box-shadow .24s ease}
+.fc-node:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 12px 22px rgba(15,23,42,0.12)}
+.fc-icon{width:42px;height:42px;border-radius:12px;background:var(--bg);color:var(--c);display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0;border:1.5px solid var(--c);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.fc-node:hover .fc-icon{transform:rotate(-8deg) scale(1.12)}
 .fc-body{flex:1}
 .fc-tag{display:inline-block;font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:var(--c);margin-bottom:2px}
 .fc-body h4{color:var(--navy);font-size:1rem;margin-bottom:2px;line-height:1.2}
 .fc-body p{color:var(--soft);font-size:0.84rem;line-height:1.35;margin:0}
 
-/* SVG Connector Arrow */
 .fc-connector{display:flex;flex-direction:column;align-items:center;height:26px;justify-content:center}
 .fc-connector svg{width:24px;height:26px;overflow:visible}
+.fc-connector line{stroke-dasharray:5 4;animation:flowDash .75s linear infinite}
+@keyframes flowDash{to{stroke-dashoffset:-9}}
 
-/* ADJACENT STACKED BOXES */
 .adjacent-stack{display:flex;flex-direction:column;gap:22px}
 .stack-box{background:#fff;border-radius:20px;padding:24px 26px;box-shadow:0 10px 28px #14213d12;border-top:5px solid var(--c);flex:1}
 .stack-box h2{margin:0 0 14px;font-size:1.4rem;display:flex;align-items:center;gap:10px}
 .point-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px}
-.point-list li{display:flex;align-items:flex-start;gap:12px;background:#f8fafc;padding:12px 14px;border-radius:12px;border:1px solid #eef2f6}
+.point-list li{display:flex;align-items:flex-start;gap:12px;background:#f8fafc;padding:12px 14px;border-radius:12px;border:1px solid #eef2f6;transition:transform .22s ease,border-color .22s ease}
+.point-list li:hover{transform:translateX(6px);border-color:#cbd5e1}
 .point-list li i{color:var(--ic);font-size:1.1rem;margin-top:3px;width:20px;text-align:center;flex-shrink:0}
 .point-list li div strong{color:var(--navy);display:block;font-size:0.98rem;margin-bottom:2px}
 .point-list li div span{color:var(--soft);font-size:0.92rem;line-height:1.45;display:block}
 
-/* EDA GRAPH DESCRIPTIONS */
 .chart-caption{margin-top:14px;padding:12px 16px;background:#f8fafc;border-left:4px solid var(--c,var(--orange));border-radius:10px;color:var(--soft);font-size:0.93rem;line-height:1.55}
 .chart-caption strong{color:var(--navy)}
 
-.controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:16px; align-items: center;}
-select{padding:10px 14px;border-radius:10px;border:2px solid #fdba74;background:#fff7ed;font-weight:600; outline:none;}
-#mainChart{height:400px}.wx{height:260px}.live-chart{height:450px;}
+.controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:16px;align-items:center}
+select{padding:10px 14px;border-radius:10px;border:2px solid #fdba74;background:#fff7ed;font-weight:600;outline:none;transition:border-color .2s ease,box-shadow .2s ease}
+select:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,115,22,0.18)}
+#mainChart{height:400px}.wx{height:260px}.live-chart{height:450px}
+
 .rmse-row{display:grid;grid-template-columns:minmax(110px,190px) 1fr 55px;gap:12px;align-items:center;margin-top:14px;font-weight:700}
-.bar{background:#f1f5f9;border-radius:8px;height:24px;overflow:hidden}.bar div{height:100%;background:var(--c)}
-figure{margin-top:22px;text-align:center}figure img{max-width:100%;border-radius:12px}figcaption{color:var(--soft);margin-top:10px}
+.bar{background:#f1f5f9;border-radius:8px;height:24px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--c,var(--blue));border-radius:8px;transition:width 1.15s cubic-bezier(.22,1,.36,1)}
+#modeling.active .bar div{width:var(--w)}
+
+figure{margin-top:22px;text-align:center}figure img{max-width:100%;border-radius:12px;transition:transform .3s ease}figure img:hover{transform:scale(1.01)}figcaption{color:var(--soft);margin-top:10px}
 footer{text-align:center;padding:30px 20px;background:var(--navy);color:#fff;border-top:5px solid var(--orange);line-height:1.8}
 .tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px;min-width:560px}
 th,td{padding:12px;text-align:left;border-bottom:1px solid #e2e8f0}th{background:#12507e;color:#fff}
-tr.best td{background:#e7f7ef;font-weight:700}
+tr.best td{background:#e7f7ef;font-weight:700;animation:glowRow 2.6s ease-in-out infinite}
+@keyframes glowRow{0%,100%{background:#e7f7ef}50%{background:#bbf7d0}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .reveal{opacity:1 !important;transform:none !important}
+  #modeling.active .bar div{width:var(--w) !important}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1><i class="fa-solid fa-sun"></i> Solar Irradiance Forecasting</h1>
-  <p>Weather shock forecasting one hour ahead for Islamabad, 2016–2024: a multi-scale harmonic and deep sequence approach.</p>
-  <div class="meta">
-    <span><i class="fa-solid fa-user-tie"></i> Dr. Qurat-ul-Ain</span>
-    <span><i class="fa-solid fa-book"></i> DS-473 Time Series Analysis</span>
-    <span><i class="fa-solid fa-building-columns"></i> Air University</span>
+
+<div id="scrollBar" aria-hidden="true"></div>
+
+<header id="appHeader">
+  <div class="header-hud">
+    <div class="sky-status">
+      ☀️ Live Weather Shock Simulation — <span id="statusText">Clear Sky (Normal Irradiance)</span>
+    </div>
+    <button type="button" class="shock-trigger" id="simulateShockBtn" title="Trigger weather shock simulation">
+      <i class="fa-solid fa-bolt"></i> Simulate Shock
+    </button>
+  </div>
+
+  <div class="header-sky" aria-hidden="true">
+    <div class="hdr-sun-rays" id="sunRays"></div>
+    <div class="hdr-sun-core" id="sunCore"></div>
+    <div class="hdr-cloud hdr-cloud-1"></div>
+    <div class="hdr-cloud hdr-cloud-2"></div>
+    <div class="hdr-cloud hdr-cloud-3"></div>
+    <div class="hdr-shock-cloud" id="shockCloud"></div>
+    <svg class="hdr-lightning" viewBox="0 0 44 86" fill="none">
+      <path d="M26 2L6 44H21L14 84L40 38H24L36 2H26Z" fill="#fef08a" stroke="#e0f2fe" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <div class="hdr-rain" id="rainLayer"></div>
+  </div>
+
+  <div class="header-content">
+    <h1><i class="fa-solid fa-sun"></i> Solar Irradiance Forecasting</h1>
+    <p>Weather shock forecasting one hour ahead for Islamabad, 2016–2024: a multi-scale harmonic and deep sequence approach.</p>
+    <div class="meta">
+      <span><i class="fa-solid fa-user-tie"></i> Dr. Qurat-ul-Ain</span>
+      <span><i class="fa-solid fa-book"></i> DS-473 Time Series Analysis</span>
+      <span><i class="fa-solid fa-building-columns"></i> Air University</span>
+    </div>
   </div>
 </header>
+
 <nav class="tabs">
   <button class="tab-btn active" onclick="openTab('overview',this)"><i class="fa-solid fa-circle-info"></i> Project Overview</button>
   <button class="tab-btn" onclick="openTab('eda',this)"><i class="fa-solid fa-chart-line"></i> Interactive EDA</button>
   <button class="tab-btn" onclick="openTab('modeling',this)"><i class="fa-solid fa-brain"></i> Modeling & XAI</button>
-  <button class="tab-btn" onclick="openTab('forecast',this)" style="color: var(--green);"><i class="fa-solid fa-bolt"></i> Multi-Model Forecast</button>
+  <button class="tab-btn" onclick="openTab('forecast',this)" style="color:var(--green)"><i class="fa-solid fa-bolt"></i> Multi-Model Forecast</button>
 </nav>
 
 <main>
 <!-- OVERVIEW TAB -->
 <div id="overview" class="tab-content active">
   <div class="grid">
-    <div class="stat" style="--c:#0369a1"><b>~78,900</b>Hourly records, 2016–2024</div>
-    <div class="stat" style="--c:#c2410c"><b>4 tiers</b>Modeling approaches</div>
-    <div class="stat" style="--c:#047857"><b>28.77</b>Best RMSE (LSTM)</div>
-    <div class="stat" style="--c:#6d28d9"><b>13.27</b>Best MAE (LSTM)</div>
+    <div class="stat" style="--c:#0369a1"><b data-target="78900" data-prefix="~" data-decimals="0">~78,900</b>Hourly records, 2016–2024</div>
+    <div class="stat" style="--c:#c2410c"><b data-target="4" data-suffix=" tiers" data-decimals="0">4 tiers</b>Modeling approaches</div>
+    <div class="stat" style="--c:#047857"><b data-target="28.77" data-decimals="2">28.77</b>Best RMSE (LSTM)</div>
+    <div class="stat" style="--c:#6d28d9"><b data-target="13.27" data-decimals="2">13.27</b>Best MAE (LSTM)</div>
   </div>
   <div class="card note">
     <h3><i class="fa-solid fa-bullseye"></i>Project abstract</h3>
@@ -123,133 +306,52 @@ tr.best td{background:#e7f7ef;font-weight:700}
     <div class="card" style="--c:var(--violet)"><h3>Deep vs classical</h3><p>Can sequence models outperform statistical methods during extreme shocks?</p></div>
   </div>
 
-  <!-- FLOWCHART (LEFT) + TWO ADJACENT STACKED BOXES (RIGHT) -->
   <div class="split-layout">
-    <!-- LEFT: Project Workflow Flowchart -->
     <div class="workflow-card">
       <h2><i class="fa-solid fa-diagram-project" style="color:var(--orange)"></i> Project workflow</h2>
       <div class="flowchart-canvas">
         <div class="fc-terminal">Start Pipeline</div>
-
-        <div class="fc-connector">
-          <svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#64748b" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#64748b"/></svg>
-        </div>
-
-        <!-- Step 1 -->
+        <div class="fc-connector"><svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#64748b" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#64748b"/></svg></div>
         <div class="fc-node" style="--c:#0284c7;--bg:#e0f2fe">
           <div class="fc-icon"><i class="fa-solid fa-cloud-arrow-down"></i></div>
-          <div class="fc-body">
-            <span class="fc-tag">Stage 01 • Ingestion</span>
-            <h4>1. Collect NASA POWER Data</h4>
-            <p>Hourly irradiance & weather records (2016–2024)</p>
-          </div>
+          <div class="fc-body"><span class="fc-tag">Stage 01 • Ingestion</span><h4>1. Collect NASA POWER Data</h4><p>Hourly irradiance & weather records (2016–2024)</p></div>
         </div>
-
-        <div class="fc-connector">
-          <svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#0284c7" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#0284c7"/></svg>
-        </div>
-
-        <!-- Step 2 -->
+        <div class="fc-connector"><svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#0284c7" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#0284c7"/></svg></div>
         <div class="fc-node" style="--c:#059669;--bg:#d1fae5">
           <div class="fc-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-          <div class="fc-body">
-            <span class="fc-tag">Stage 02 • Preprocessing</span>
-            <h4>2. Explore & Transform</h4>
-            <p>Decomposition, ADF tests, Box-Cox & log transforms</p>
-          </div>
+          <div class="fc-body"><span class="fc-tag">Stage 02 • Preprocessing</span><h4>2. Explore & Transform</h4><p>Decomposition, ADF tests, Box-Cox & log transforms</p></div>
         </div>
-
-        <div class="fc-connector">
-          <svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#059669" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#059669"/></svg>
-        </div>
-
-        <!-- Step 3 -->
+        <div class="fc-connector"><svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#059669" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#059669"/></svg></div>
         <div class="fc-node" style="--c:#f97316;--bg:#ffedd5">
           <div class="fc-icon"><i class="fa-solid fa-layer-group"></i></div>
-          <div class="fc-body">
-            <span class="fc-tag">Stage 03 • Forecasting</span>
-            <h4>3. Multi-Tier Modeling</h4>
-            <p>Holt-Winters, SARIMA, Fourier-SARIMAX & Stacked LSTM</p>
-          </div>
+          <div class="fc-body"><span class="fc-tag">Stage 03 • Forecasting</span><h4>3. Multi-Tier Modeling</h4><p>Holt-Winters, SARIMA, Fourier-SARIMAX & Stacked LSTM</p></div>
         </div>
-
-        <div class="fc-connector">
-          <svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#f97316" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#f97316"/></svg>
-        </div>
-
-        <!-- Step 4 -->
+        <div class="fc-connector"><svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#f97316" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#f97316"/></svg></div>
         <div class="fc-node" style="--c:#7c3aed;--bg:#ede9fe">
           <div class="fc-icon"><i class="fa-solid fa-lightbulb"></i></div>
-          <div class="fc-body">
-            <span class="fc-tag">Stage 04 • Interpretability</span>
-            <h4>4. Explainable AI (SHAP)</h4>
-            <p>Quantify weather shock drivers behind each forecast</p>
-          </div>
+          <div class="fc-body"><span class="fc-tag">Stage 04 • Interpretability</span><h4>4. Explainable AI (SHAP)</h4><p>Quantify weather shock drivers behind each forecast</p></div>
         </div>
-
-        <div class="fc-connector">
-          <svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#059669" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#059669"/></svg>
-        </div>
-
+        <div class="fc-connector"><svg viewBox="0 0 24 26"><line x1="12" y1="0" x2="12" y2="20" stroke="#059669" stroke-width="2.5"/><polygon points="6,18 18,18 12,26" fill="#059669"/></svg></div>
         <div class="fc-terminal end">1-Hr Ahead Grid Forecast</div>
       </div>
     </div>
 
-    <!-- RIGHT: Two Separate Stacked Boxes -->
     <div class="adjacent-stack">
-      <!-- TOP BOX: Value for grid operators -->
       <div class="stack-box" style="--c:var(--blue)">
         <h2><i class="fa-solid fa-tower-broadcast" style="color:var(--blue)"></i> Value for grid operators (WAPDA / NTDC)</h2>
         <ul class="point-list">
-          <li>
-            <i class="fa-solid fa-water" style="--ic:var(--blue)"></i>
-            <div>
-              <strong>Water conservation</strong>
-              <span>Save dam water while solar generation is high.</span>
-            </div>
-          </li>
-          <li>
-            <i class="fa-solid fa-sliders" style="--ic:var(--green)"></i>
-            <div>
-              <strong>Grid stability</strong>
-              <span>Ramp up hydro turbines before a predicted shortfall.</span>
-            </div>
-          </li>
-          <li>
-            <i class="fa-solid fa-coins" style="--ic:var(--orange)"></i>
-            <div>
-              <strong>Cost optimization</strong>
-              <span>Reduce unnecessary use of expensive thermal plants.</span>
-            </div>
-          </li>
+          <li><i class="fa-solid fa-water" style="--ic:var(--blue)"></i><div><strong>Water conservation</strong><span>Save dam water while solar generation is high.</span></div></li>
+          <li><i class="fa-solid fa-sliders" style="--ic:var(--green)"></i><div><strong>Grid stability</strong><span>Ramp up hydro turbines before a predicted shortfall.</span></div></li>
+          <li><i class="fa-solid fa-coins" style="--ic:var(--orange)"></i><div><strong>Cost optimization</strong><span>Reduce unnecessary use of expensive thermal plants.</span></div></li>
         </ul>
       </div>
 
-      <!-- BOTTOM BOX: Why it matters -->
       <div class="stack-box" style="--c:var(--red)">
         <h2><i class="fa-solid fa-triangle-exclamation" style="color:var(--red)"></i> Why it matters</h2>
         <ul class="point-list">
-          <li>
-            <i class="fa-solid fa-cloud-showers-heavy" style="--ic:var(--blue)"></i>
-            <div>
-              <strong>Monsoon cloudbursts</strong>
-              <span>Thick clouds can arrive quickly and cut the sunlight reaching panels within a short time.</span>
-            </div>
-          </li>
-          <li>
-            <i class="fa-solid fa-smog" style="--ic:var(--violet)"></i>
-            <div>
-              <strong>Winter fog</strong>
-              <span>Fog blocks and scatters sunlight, which can keep output low for hours.</span>
-            </div>
-          </li>
-          <li>
-            <i class="fa-solid fa-bolt" style="--ic:var(--red)"></i>
-            <div>
-              <strong>Grid stability</strong>
-              <span>An unexpected shortfall must be covered fast. A forecast gives operators time to prepare hydro power.</span>
-            </div>
-          </li>
+          <li><i class="fa-solid fa-cloud-showers-heavy" style="--ic:var(--blue)"></i><div><strong>Monsoon cloudbursts</strong><span>Thick clouds can arrive quickly and cut the sunlight reaching panels within a short time.</span></div></li>
+          <li><i class="fa-solid fa-smog" style="--ic:var(--violet)"></i><div><strong>Winter fog</strong><span>Fog blocks and scatters sunlight, which can keep output low for hours.</span></div></li>
+          <li><i class="fa-solid fa-bolt" style="--ic:var(--red)"></i><div><strong>Grid stability</strong><span>An unexpected shortfall must be covered fast. A forecast gives operators time to prepare hydro power.</span></div></li>
         </ul>
       </div>
     </div>
@@ -293,38 +395,13 @@ tr.best td{background:#e7f7ef;font-weight:700}
   <h2>Weather factors</h2>
   <p>Daily averages for the selected year. Look for seasonal trends, such as summer heat and monsoon rain, that may line up with drops in irradiance.</p><br>
   <div class="grid">
-    <div class="card" style="--c:#ef4444">
-      <div class="wx" id="chartTemp"></div>
-      <div class="chart-caption" style="--c:#ef4444">
-        <strong>Temperature (°C):</strong> Shows the annual thermal cycle in Islamabad. Rising summer temperatures strongly correlate with higher solar irradiance, though extreme heat can slightly reduce photovoltaic panel conversion efficiency.
-      </div>
-    </div>
-    <div class="card" style="--c:#3b82f6">
-      <div class="wx" id="chartHumidity"></div>
-      <div class="chart-caption" style="--c:#3b82f6">
-        <strong>Relative Humidity (%):</strong> Captures atmospheric moisture levels. Sharp spikes in humidity typically signal monsoon cloud cover or dense winter fog, both of which scatter sunlight and cause sudden irradiance drops.
-      </div>
-    </div>
+    <div class="card" style="--c:#ef4444"><div class="wx" id="chartTemp"></div><div class="chart-caption" style="--c:#ef4444"><strong>Temperature (°C):</strong> Shows the annual thermal cycle in Islamabad.</div></div>
+    <div class="card" style="--c:#3b82f6"><div class="wx" id="chartHumidity"></div><div class="chart-caption" style="--c:#3b82f6"><strong>Relative Humidity (%):</strong> Captures atmospheric moisture levels.</div></div>
   </div>
   <div class="grid">
-    <div class="card" style="--c:#10b981">
-      <div class="wx" id="chartPressure"></div>
-      <div class="chart-caption" style="--c:#10b981">
-        <strong>Surface Pressure (kPa):</strong> Reflects atmospheric stability. Sudden dips in barometric pressure often precede incoming weather fronts, storms, and heavy cloud formations that disrupt solar output.
-      </div>
-    </div>
-    <div class="card" style="--c:#8b5cf6">
-      <div class="wx" id="chartWind"></div>
-      <div class="chart-caption" style="--c:#8b5cf6">
-        <strong>Wind Speed (m/s):</strong> Measures surface airflow intensity. High wind speeds drive rapid cloud movement—causing fast ramp-ups or ramp-downs in irradiance—while also dissipating dust and cooling solar panels.
-      </div>
-    </div>
-    <div class="card" style="--c:#06b6d4">
-      <div class="wx" id="chartRain"></div>
-      <div class="chart-caption" style="--c:#06b6d4">
-        <strong>Precipitation (mm):</strong> Displays daily rainfall events, peaking sharply during the July–September monsoon season. Rain events directly correspond to thick overcast skies and severe dips in solar generation.
-      </div>
-    </div>
+    <div class="card" style="--c:#10b981"><div class="wx" id="chartPressure"></div><div class="chart-caption" style="--c:#10b981"><strong>Surface Pressure (kPa):</strong> Reflects atmospheric stability.</div></div>
+    <div class="card" style="--c:#8b5cf6"><div class="wx" id="chartWind"></div><div class="chart-caption" style="--c:#8b5cf6"><strong>Wind Speed (m/s):</strong> Measures surface airflow intensity.</div></div>
+    <div class="card" style="--c:#06b6d4"><div class="wx" id="chartRain"></div><div class="chart-caption" style="--c:#06b6d4"><strong>Precipitation (mm):</strong> Displays daily rainfall events.</div></div>
   </div>
 </div>
 
@@ -339,10 +416,10 @@ tr.best td{background:#e7f7ef;font-weight:700}
   <div class="card">
     <h3><i class="fa-solid fa-robot"></i>Model performance (RMSE)</h3>
     <p>Lower is better. RMSE is the typical size of forecast error, with large misses weighted more heavily.</p>
-    <div class="rmse-row"><span>Holt-Winters</span><div class="bar"><div style="width:82%;--c:#64748b"></div></div><span>45.90</span></div>
-    <div class="rmse-row"><span>SARIMA</span><div class="bar"><div style="width:66%;--c:#0284c7"></div></div><span>37.02</span></div>
-    <div class="rmse-row"><span>Fourier-SARIMAX</span><div class="bar"><div style="width:100%;--c:#e11d48"></div></div><span>55.66</span></div>
-    <div class="rmse-row"><span>Stacked LSTM</span><div class="bar"><div style="width:52%;--c:#059669"></div></div><span>28.77</span></div>
+    <div class="rmse-row"><span>Holt-Winters</span><div class="bar"><div style="--w:82%;--c:#64748b"></div></div><span>45.90</span></div>
+    <div class="rmse-row"><span>SARIMA</span><div class="bar"><div style="--w:66%;--c:#0284c7"></div></div><span>37.02</span></div>
+    <div class="rmse-row"><span>Fourier-SARIMAX</span><div class="bar"><div style="--w:100%;--c:#e11d48"></div></div><span>55.66</span></div>
+    <div class="rmse-row"><span>Stacked LSTM</span><div class="bar"><div style="--w:52%;--c:#059669"></div></div><span>28.77</span></div>
     <figure><img src="plots/05_lstm_forecast.png" alt="LSTM forecast plot"><figcaption>LSTM forecast, capturing sharp non-linear weather shocks without overestimating peaks.</figcaption></figure>
   </div>
   <div class="card"><h3>Test set results (2024)</h3><div class="tbl"><table>
@@ -362,14 +439,14 @@ tr.best td{background:#e7f7ef;font-weight:700}
 
 <!-- MULTI-MODEL FORECAST TAB -->
 <div id="forecast" class="tab-content">
-  <div class="card note" style="border-left-color: var(--green); background: #ecfdf5;">
-    <h3><i class="fa-solid fa-bolt" style="color: var(--green);"></i> Multi-Model Live Comparison</h3>
+  <div class="card note" style="border-left-color:var(--green);background:#ecfdf5">
+    <h3><i class="fa-solid fa-bolt" style="color:var(--green)"></i> Multi-Model Live Comparison</h3>
     <p>This interactive chart displays the <strong>Actual Irradiance (Black)</strong> versus predictions from all four models. Notice how the <strong>Green line (LSTM)</strong> stays closest to the black line, proving it outperforms classical models during sudden weather shocks.</p>
   </div>
 
   <div class="card">
     <div class="controls">
-      <h3><i class="fa-solid fa-chart-line" style="color: var(--green);"></i> Forecast Horizon Comparison</h3>
+      <h3><i class="fa-solid fa-chart-line" style="color:var(--green)"></i> Forecast Horizon Comparison</h3>
       <div>
         <select id="horizonSelector" onchange="updateForecastChart()">
           <option value="12">Zoom: Last 12 Hours</option>
@@ -383,7 +460,6 @@ tr.best td{background:#e7f7ef;font-weight:700}
     <div id="liveForecastChart" class="live-chart"></div>
   </div>
 </div>
-
 </main>
 
 <footer>
@@ -393,105 +469,194 @@ tr.best td{background:#e7f7ef;font-weight:700}
 </footer>
 
 <script>
-let globalData={};
-const base={plot_bgcolor:'#fff',paper_bgcolor:'transparent',font:{family:'Outfit',color:'#1e293b'},hovermode:'x unified',autosize:true};
+let globalData = {};
+const base = {plot_bgcolor:'#fff',paper_bgcolor:'transparent',font:{family:'Outfit',color:'#1e293b'},hovermode:'x unified',autosize:true};
 
-function openTab(name,btn){
-  document.querySelectorAll('.tab-content,.tab-btn').forEach(el=>el.classList.remove('active'));
-  document.getElementById(name).classList.add('active');
-  btn.classList.add('active');
-  
-  if(name==='eda'){
-    updateEDA();
-    setTimeout(()=>window.dispatchEvent(new Event('resize')),100);
-  }
-  if(name==='forecast'){
-    updateForecastChart();
-    setTimeout(()=>window.dispatchEvent(new Event('resize')),100);
-  }
+// Scroll progress bar
+(() => {
+  const bar = document.getElementById('scrollBar');
+  addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  }, { passive: true });
+})();
+
+// Count-up animation for stat cards
+function animateStats() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.stat b[data-target]').forEach(el => {
+    if (el.dataset.animated) return;
+    el.dataset.animated = '1';
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || '0', 10);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    const start = performance.now();
+    const duration = 1200;
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = target * eased;
+      el.textContent = prefix + val.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
 }
 
-fetch('data.json').then(r=>r.json()).then(data=>{
-  globalData=data;
-  const sel=document.getElementById('yearSelector');
-  if(sel) {
-      Object.keys(data).filter(k => !isNaN(k)).sort().reverse().forEach(y=>sel.add(new Option('Year: '+y,y)));
-  }
-});
+// Scroll reveal observer
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach((entry, idx) => {
+    if (!entry.isIntersecting) return;
+    entry.target.style.transitionDelay = `${Math.min(idx * 0.06, 0.24)}s`;
+    entry.target.classList.add('shown');
+    if (entry.target.classList.contains('stat')) animateStats();
+    revealObserver.unobserve(entry.target);
+  });
+}, { threshold: 0.12 });
 
-function updateEDA(){
-  const year=document.getElementById('yearSelector').value;
-  const scale=document.getElementById('granularitySelector').value;
-  const d=globalData[year];
-  if(!d || !d.irradiance)return;
-  
-  Plotly.newPlot('mainChart',[{x:d.x_axis[scale],y:d.irradiance[scale],type:'scatter',mode:'lines',line:{color:'#f97316',width:2.5},fill:'tozeroy',fillcolor:'rgba(249,115,22,0.18)'}],
-    {...base,margin:{t:40,l:50,r:20,b:40},title:`Irradiance Trend (${scale} - ${year})`},{responsive:true});
-  
-  [['chartTemp','Temperature','temp','239,68,68'],['chartHumidity','Humidity','humidity','59,130,246'],['chartPressure','Pressure','pressure','16,185,129'],['chartWind','Wind Speed','wind','139,92,246'],['chartRain','Rain','rain','6,182,212']]
-  .forEach(([id,title,key,rgb])=>{
-    Plotly.newPlot(id,[{x:d.weather_x,y:d.weather[key],type:'scatter',mode:'lines',line:{color:`rgb(${rgb})`,width:2,shape:'spline'},fill:'tozeroy',fillcolor:`rgba(${rgb},0.12)`}],
-      {...base,margin:{t:40,l:45,r:10,b:30},title:`${title} (${year})`},{responsive:true,displayModeBar:false});
+function setupReveals() {
+  document.querySelectorAll('.stat, main .card, .workflow-card, .stack-box').forEach(el => {
+    el.classList.add('reveal');
+    revealObserver.observe(el);
+  });
+}
+
+function openTab(name, btn) {
+  document.querySelectorAll('.tab-content, .tab-btn').forEach(el => el.classList.remove('active'));
+  const targetTab = document.getElementById(name);
+  targetTab.classList.add('active');
+  btn.classList.add('active');
+
+  // Re-trigger reveals inside newly shown tab
+  targetTab.querySelectorAll('.reveal').forEach(el => {
+    el.classList.remove('shown');
+    requestAnimationFrame(() => el.classList.add('shown'));
+  });
+
+  if (name === 'overview') animateStats();
+  if (name === 'eda') { updateEDA(); setTimeout(() => window.dispatchEvent(new Event('resize')), 100); }
+  if (name === 'forecast') { updateForecastChart(); setTimeout(() => window.dispatchEvent(new Event('resize')), 100); }
+}
+
+fetch('data.json')
+  .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+  .then(data => {
+    globalData = data || {};
+    const sel = document.getElementById('yearSelector');
+    if (sel) {
+      sel.innerHTML = '';
+      Object.keys(globalData).filter(k => !isNaN(k)).sort().reverse().forEach(y => sel.add(new Option('Year: ' + y, y)));
+      if (document.getElementById('eda')?.classList.contains('active')) updateEDA();
+    }
+  })
+  .catch(err => console.warn('Could not load data.json:', err));
+
+function updateEDA() {
+  const year = document.getElementById('yearSelector')?.value;
+  const scale = document.getElementById('granularitySelector')?.value;
+  const d = globalData[year];
+  if (!d || !d.irradiance) return;
+
+  Plotly.newPlot('mainChart', [{
+    x: d.x_axis[scale], y: d.irradiance[scale], type: 'scatter', mode: 'lines',
+    line: { color: '#f97316', width: 2.5 }, fill: 'tozeroy', fillcolor: 'rgba(249,115,22,0.18)'
+  }], { ...base, margin: { t: 40, l: 50, r: 20, b: 40 }, title: `Irradiance Trend (${scale} - ${year})` }, { responsive: true });
+
+  [['chartTemp','Temperature','temp','239,68,68'],['chartHumidity','Humidity','humidity','59,130,246'],
+   ['chartPressure','Pressure','pressure','16,185,129'],['chartWind','Wind Speed','wind','139,92,246'],
+   ['chartRain','Rain','rain','6,182,212']].forEach(([id, title, key, rgb]) => {
+    Plotly.newPlot(id, [{
+      x: d.weather_x, y: d.weather[key], type: 'scatter', mode: 'lines',
+      line: { color: `rgb(${rgb})`, width: 2, shape: 'spline' }, fill: 'tozeroy', fillcolor: `rgba(${rgb},0.12)`
+    }], { ...base, margin: { t: 40, l: 45, r: 10, b: 30 }, title: `${title} (${year})` }, { responsive: true, displayModeBar: false });
   });
 }
 
 function updateForecastChart() {
-  if(!globalData.multi_model_comparison) {
-    document.getElementById('liveForecastChart').innerHTML = "<p style='text-align:center; padding:50px;'>Forecast data not found. Please run the Python script.</p>";
+  const container = document.getElementById('liveForecastChart');
+  const comp = globalData.multi_model_comparison;
+  if (!comp || !comp.models) {
+    container.innerHTML = "<p style='text-align:center;padding:50px;'>Forecast data not found. Please run the Python script to generate data.json.</p>";
     return;
   }
-  
-  const horizon = parseInt(document.getElementById('horizonSelector').value);
-  const data = globalData.multi_model_comparison;
-  
-  const xData = data.time_steps.slice(-horizon);
-  const actualData = data.actual.slice(-horizon);
 
-  const traceActual = {
-    x: xData, y: actualData,
-    type: 'scatter', mode: 'lines',
-    name: 'Actual Irradiance',
-    line: { color: '#0f172a', width: 3.5 }
-  };
+  const horizon = parseInt(document.getElementById('horizonSelector').value, 10);
+  const xData = comp.time_steps.slice(-horizon);
+  const actualData = comp.actual.slice(-horizon);
 
-  const traceHW = {
-    x: xData, y: data.models["Holt-Winters"].slice(-horizon),
-    type: 'scatter', mode: 'lines',
-    name: 'Holt-Winters',
-    line: { color: '#94a3b8', width: 2, dash: 'dot' }
-  };
+  const traces = [
+    { x: xData, y: actualData, type: 'scatter', mode: 'lines', name: 'Actual Irradiance', line: { color: '#0f172a', width: 3.5 } },
+    { x: xData, y: comp.models['Holt-Winters'].slice(-horizon), type: 'scatter', mode: 'lines', name: 'Holt-Winters', line: { color: '#94a3b8', width: 2, dash: 'dot' } },
+    { x: xData, y: comp.models['SARIMA'].slice(-horizon), type: 'scatter', mode: 'lines', name: 'SARIMA', line: { color: '#0284c7', width: 2, dash: 'dash' } },
+    { x: xData, y: comp.models['Fourier-SARIMAX'].slice(-horizon), type: 'scatter', mode: 'lines', name: 'Fourier-SARIMAX', line: { color: '#e11d48', width: 2, dash: 'dashdot' } },
+    { x: xData, y: comp.models['LSTM (Proposed)'].slice(-horizon), type: 'scatter', mode: 'lines', name: 'LSTM (Proposed)', line: { color: '#059669', width: 3 } }
+  ];
 
-  const traceSARIMA = {
-    x: xData, y: data.models["SARIMA"].slice(-horizon),
-    type: 'scatter', mode: 'lines',
-    name: 'SARIMA',
-    line: { color: '#0284c7', width: 2, dash: 'dash' }
-  };
-
-  const traceFourier = {
-    x: xData, y: data.models["Fourier-SARIMAX"].slice(-horizon),
-    type: 'scatter', mode: 'lines',
-    name: 'Fourier-SARIMAX',
-    line: { color: '#e11d48', width: 2, dash: 'dashdot' }
-  };
-
-  const traceLSTM = {
-    x: xData, y: data.models["LSTM (Proposed)"].slice(-horizon),
-    type: 'scatter', mode: 'lines',
-    name: 'LSTM (Proposed)',
-    line: { color: '#059669', width: 3 }
-  };
-
-  Plotly.newPlot('liveForecastChart', [traceActual, traceHW, traceSARIMA, traceFourier, traceLSTM], {
+  Plotly.newPlot('liveForecastChart', traces, {
     ...base,
     margin: { t: 60, l: 50, r: 20, b: 40 },
     title: { text: `Multi-Model Comparison (Last ${horizon} Hours)`, font: { size: 18, weight: 'bold' }, y: 0.95 },
     xaxis: { title: 'Time Steps (Hours)', gridcolor: '#e2e8f0' },
     yaxis: { title: 'Irradiance', gridcolor: '#e2e8f0' },
-    legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' },
-    hovermode: 'x unified'
+    legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' }
   }, { responsive: true });
 }
+
+// Header weather shock animation + manual trigger
+(function initHeaderSkyAnimation() {
+  const header     = document.getElementById('appHeader');
+  const sunCore    = document.getElementById('sunCore');
+  const sunRays    = document.getElementById('sunRays');
+  const shockCloud = document.getElementById('shockCloud');
+  const rainLayer  = document.getElementById('rainLayer');
+  const statusText = document.getElementById('statusText');
+  const triggerBtn = document.getElementById('simulateShockBtn');
+
+  if (!header || !sunCore || !shockCloud) return;
+
+  for (let i = 0; i < 24; i++) {
+    const drop = document.createElement('div');
+    drop.className = 'hdr-rain-drop';
+    drop.style.left = (42 + Math.random() * 55) + '%';
+    drop.style.animationDelay = (Math.random() * 0.65) + 's';
+    rainLayer.appendChild(drop);
+  }
+
+  let shockTimer = null;
+
+  function triggerShock() {
+    clearTimeout(shockTimer);
+    shockCloud.classList.remove('active');
+    void shockCloud.offsetWidth;
+
+    shockCloud.classList.add('active');
+    sunCore.classList.add('shock');
+    sunRays.classList.add('shock');
+    rainLayer.classList.add('active');
+    header.classList.add('storm-bg');
+
+    statusText.textContent = 'Monsoon Cloudburst Shock (Forecast: Ramp Up Hydro)';
+    statusText.style.color = '#fca5a5';
+
+    shockTimer = setTimeout(() => {
+      shockCloud.classList.remove('active');
+      sunCore.classList.remove('shock');
+      sunRays.classList.remove('shock');
+      rainLayer.classList.remove('active');
+      header.classList.remove('storm-bg');
+      statusText.textContent = 'Clear Sky (Normal Irradiance)';
+      statusText.style.color = '#fbbf24';
+    }, 4300);
+  }
+
+  triggerBtn?.addEventListener('click', triggerShock);
+  setTimeout(triggerShock, 3500);
+  setInterval(triggerShock, 12000);
+})();
+
+setupReveals();
+animateStats();
 </script>
 </body>
 </html>
