@@ -12,9 +12,9 @@ This project develops an accurate 1-hour ahead forecasting system to enable seam
 * **Institution:** Air University, Islamabad — Faculty of Computing & Artificial Intelligence (FCAI), Department of Creative Technologies
 
 ### 👥 Group 12 Members
-* **Zaheem Sajid** (242884) — *Group Leader*
-* **Mesum Abbas** (242870)
 * **Asfaar Maham Ghazi** (242853)
+* **Zaheem Sajid** (242884)
+* **Masum Abbas** (242870)
 
 ---
 
